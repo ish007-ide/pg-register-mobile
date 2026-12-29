@@ -1,224 +1,202 @@
-# PG Register Mobile - Face Recognition Entry System
+<div align="center">
 
-A mobile-optimized Progressive Web App (PWA) for PG/hostel guest management using face recognition. This system replaces traditional paper registers with automatic door monitoring and guest tracking.
+# 📱 PG Register Mobile
 
-## 🚀 Quick Start
+**The official mobile version of [PG-REGISTER](https://github.com/ish007-ide/PG-REGISTER)**
 
-### Local Development
+*A lightweight mobile entry/exit register for PGs and hostels, with an optional door-camera face recognition service.*
+
+[![Live PWA](https://img.shields.io/badge/Live%20App-Try%20on%20Phone-10B981?style=for-the-badge&logo=googlechrome&logoColor=white)](https://ish007-ide.github.io/pg-register-mobile/)
+[![Main Repo](https://img.shields.io/badge/Desktop%20%2F%20Core-PG--REGISTER-2563EB?style=for-the-badge&logo=github)](https://github.com/ish007-ide/PG-REGISTER)
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?logo=capacitor&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express)
+![Python](https://img.shields.io/badge/Python-InsightFace-3776AB?logo=python&logoColor=white)
+
+</div>
+
+---
+
+> [!NOTE]
+> This is the **mobile version of [PG-REGISTER](https://github.com/ish007-ide/PG-REGISTER)**, built for fast on-the-go PG and hostel management as an installable PWA (and Android app via Capacitor).
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/home.png" width="190" alt="Home screen"><br>
+      <b>Home</b><br>
+      <sub>Live overview & status</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/guests.png" width="190" alt="Guests screen"><br>
+      <b>Guests</b><br>
+      <sub>Directory & history</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/add-guest.png" width="190" alt="Add guest screen"><br>
+      <b>Add Guest</b><br>
+      <sub>Photos & consent</sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/manual-log.png" width="190" alt="Manual log screen"><br>
+      <b>Manual Log</b><br>
+      <sub>Quick in/out fallback</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><i>*Screenshots show demo data only.</i></p>
+
+---
+
+## 📲 Install on Your Phone
+
+1. Open **[ish007-ide.github.io/pg-register-mobile](https://ish007-ide.github.io/pg-register-mobile/)** in Chrome.
+2. Tap the **⋮** menu and choose **Add to Home screen**.
+
+---
+
+## ✨ Features
+
+- **Guest Directory & History** — View resident profiles and full in/out movement logs.
+- **Consent-First Enrolment** — Add guests with photos and a required consent checkbox.
+- **Manual In/Out Logging** — Log entries and exits manually whenever the camera is offline.
+- **Door Camera & Unknown Faces** — Live door view and a review page for unrecognised faces.
+- **PWA + Android Ready** — Install straight from the browser or package natively with Capacitor.
+- **Optional Face Recognition** — Python service with motion gating, face tracking, and in/out direction detection.
+
+---
+
+## 🔄 How It Works
+
+### Daily Usage Flow
+
+```mermaid
+flowchart LR
+    A[📱 Open App] --> B{Action}
+    B -->|New Resident| C[📸 Enrol Guest + Consent]
+    B -->|Check-in / Out| D[✍️ Manual In/Out Log]
+    B -->|Check Records| E[📋 View Guest History]
+    C & D & E --> F[(💾 Device Storage)]
+```
+
+### System Architecture
+
+```mermaid
+flowchart LR
+    subgraph App ["📱 Mobile App (Current: Local Mode)"]
+        UI[React + Vite PWA] --> Local[(Device Storage<br/>Capacitor Preferences)]
+    end
+
+    subgraph Optional ["📷 Optional Door Camera Stack"]
+        Cam[Door Camera / RTSP] --> Rec[Python + InsightFace<br/>Tracking & Direction]
+        Rec -->|HTTP| API[Express API<br/>:4000]
+        API --> Data[(JSON Files<br/>data/)]
+    end
+
+    UI -.->|Planned Sync| API
+```
+
+> [!TIP]
+> **Current Status (Local Mode):** `useLocalStorage` is set to `true` in `frontend/src/api.js`, so guests and logs are saved locally on the device via Capacitor Preferences. The mobile UI does not yet read from the Express backend or recognition service.
+
+### Project Structure
+
+| Folder | What's Inside |
+| :--- | :--- |
+| `frontend/` | React, Vite, Tailwind CSS, Capacitor |
+| `backend/` | Node.js & Express API |
+| `recognition/` | Python, OpenCV, InsightFace, ONNX Runtime |
+| `data/` | Local runtime data |
+
+---
+
+## 🚀 Getting Started
+
+### 1. Run the App & API
+
 ```bash
-# Install dependencies
-npm install
-cd frontend && npm install
-
-# Start backend
-cd backend && npm start
-
-# Start frontend (another terminal)
-cd frontend && npm run dev
+git clone [https://github.com/ish007-ide/pg-register-mobile.git](https://github.com/ish007-ide/pg-register-mobile.git)
+cd pg-register-mobile
+bash setup.sh          # copies .env files and installs dependencies
+npm run seed           # loads demo data for the backend
+npm run dev:api        # terminal 1 (port 4000)
+npm run dev:ui         # terminal 2 (port 5174)
 ```
 
-### Mobile Installation
-1. Deploy to GitHub Pages (see below)
-2. Open in Chrome on mobile
-3. Tap "Add to Home Screen"
-4. Works offline after first load
+Open `http://localhost:5174/pg-register-mobile/` and make sure `CORS_ORIGIN=http://localhost:5174` is set in `backend/.env`.
 
-## 📱 Features
+### 2. Run the Recognition Service *(Optional)*
 
-### Mobile-Optimized
-- **PWA Support**: Installable as native app, works offline
-- **Touch-Friendly UI**: 44x44px minimum touch targets
-- **Responsive Design**: Stacked cards instead of tables
-- **Low-Resource Mode**: 640x480 @ 15fps camera for battery efficiency
-- **Local Storage**: Complete offline functionality on mobile
-
-### Core Functionality
-- **Automatic Face Recognition**: Real-time door monitoring
-- **Guest Management**: Add/remove guests with photo enrollment
-- **Movement Tracking**: Automatic in/out logging
-- **Manual Override**: Manual entry when camera is down
-- **Analytics**: Real-time statistics and movement history
-
-### Technical Features
-- **Dual-Mode API**: Local storage for mobile, remote API for web
-- **Capacitor Integration**: Native Android app ready
-- **Network Resiliency**: 8-second timeout, graceful error handling
-- **PWA Caching**: Service worker for offline access
-
-## 🏗️ Architecture
-
-```
-Mobile Device (PWA)  <--->  Local Storage (Capacitor Preferences)
-     OR
-Web Browser          <--->  Node.js Backend  <--->  JSON Data Files
-```
-
-### Components
-- **Frontend**: React + Vite + Tailwind CSS
-- **Backend**: Node.js + Express
-- **Mobile**: Capacitor + Native Plugins
-- **Storage**: Capacitor Preferences (mobile) / JSON files (web)
-- **Camera**: WebRTC getUserMedia (browser) / Capacitor Camera (native)
-
-## 📦 Deployment
-
-### GitHub Pages (Recommended)
-1. Push code to GitHub
-2. GitHub Actions automatically deploys to GitHub Pages
-3. Access at `https://username.github.io/repo-name/`
-4. Install as PWA on mobile
-
-### Capacitor Android App
 ```bash
-cd frontend
-npm run build
-npx cap sync android
-npx cap open android
-```
-Build APK in Android Studio.
-
-### Manual Web Server
-```bash
-cd frontend/dist
-npx serve -s . -p 8080
+cd recognition
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python3 service.py
 ```
 
-## 🔧 Configuration
+*Note: The first enrolment downloads a ~300 MB recognition model.*
 
-### Environment Variables
+---
 
-**Frontend (.env)**
-```bash
-VITE_API_URL=http://localhost:4000          # Backend URL (web only)
-VITE_SERVICE_TOKEN=your-token-here         # Service authentication
-VITE_MATCH_THRESHOLD=0.42                  # Face recognition threshold
-```
+## ⚙️ Configuration & API Reference
 
-**Backend (.env)**
-```bash
-PORT=4000
-SERVICE_TOKEN=your-token-here
-CORS_ORIGIN=*
-```
+<details>
+<summary><b>Environment Settings</b> (click to expand)</summary>
 
-### Capacitor Config
-```json
-{
-  "appId": "com.pgregister.mobile",
-  "appName": "PG Register Mobile",
-  "webDir": "dist"
-}
-```
+<br>
 
-## 📋 API Endpoints
+Use the same `SERVICE_TOKEN` in `backend/.env` and `recognition/.env`, and set it as `VITE_SERVICE_TOKEN` in `frontend/.env`.
 
-### Public Endpoints
-- `GET /api/health` - Health check
-- `GET /api/summary` - Dashboard statistics
-- `GET /api/guests` - Guest list
-- `GET /api/guests/:id` - Guest details
-- `GET /api/logs` - Movement history
-- `GET /api/preview` - Live camera feed
+| Setting | File | Purpose |
+| :--- | :--- | :--- |
+| `DAY_RESET_HOUR` | `backend` | Hour when everyone resets to "in" (default `4`) |
+| `CAMERA_SOURCE` | `recognition` | USB camera index or RTSP URL |
+| `MATCH_THRESHOLD` | `recognition` | Face match strictness (default `0.42`) |
+| `APPROACH_MEANS` | `recognition` | Which direction counts as entering |
+| `LIVENESS_ENABLED` | `recognition` | Basic flat/glare image rejection (off by default) |
 
-### Protected Endpoints (require SERVICE_TOKEN)
-- `POST /api/logs` - Manual movement entry
-- `POST /api/enroll` - Start guest enrollment
-- `POST /api/preview` - Submit camera frame
-- `POST /api/unknown` - Log unrecognized faces
+</details>
 
-## 🛠️ Development
+<details>
+<summary><b>API Endpoints</b> (click to expand)</summary>
 
-### Frontend Development
-```bash
-cd frontend
-npm run dev          # Development server
-npm run build        # Production build
-npm run preview      # Preview production build
-```
+<br>
 
-### Backend Development
-```bash
-cd backend
-npm start            # Production server
-npm test             # Run tests
-npm run seed         # Populate demo data
-```
+Write requests require the `X-Service-Token` header.
 
-### Mobile Testing
-```bash
-cd frontend
-npm run build
-npx cap sync android
-npx cap run android  # Requires connected device
-```
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health`, `/api/summary` | Status and counts |
+| `GET` | `/api/guests`, `/api/guests/:id` | Guest records |
+| `GET`, `POST` | `/api/logs` | Movement history & manual entry |
+| `GET`, `POST` | `/api/preview`, `/api/preview/state` | Live door view |
+| `POST` | `/api/enroll` | Start an enrolment |
+| `GET` | `/api/enroll/:jobId` | Enrolment progress |
+| `GET`, `POST` | `/api/unknown` | Unrecognised faces |
 
-## 📱 Mobile vs Web Behavior
+</details>
 
-### Mobile (Capacitor/Native)
-- Uses Capacitor Preferences for storage
-- No backend required
-- Works completely offline
-- Demo data auto-populated
-- Native camera permissions
+---
 
-### Web (Browser)
-- Uses remote backend API
-- Requires running backend server
-- Network-dependent
-- Shared data across devices
-- WebRTC camera access
+## 📦 Build & Deploy
 
-## 🔒 Security
+- **GitHub Pages:** Pushing to `main` automatically runs `.github/workflows/deploy.yml` to build and publish `frontend/`.
+- **Android (Capacitor):**
+  ```bash
+  cd frontend
+  npm run build
+  npx cap add android    # first time only
+  npx cap sync android
+  npx cap open android
+  ```
 
-- **Service Token**: Required for write operations
-- **CORS Protection**: Configurable origin restrictions
-- **Data Privacy**: Face embeddings never leave local storage
-- **Consent Required**: Guest enrollment requires explicit consent
+---
 
-## 📊 Data Storage
-
-### Mobile
-- **Guests**: Capacitor Preferences (encrypted)
-- **Logs**: Capacitor Preferences
-- **Settings**: Capacitor Preferences
-- **Photos**: Base64 encoded in local storage
-
-### Web
-- **Guests**: `data/guests.json`
-- **Logs**: `data/logs.json`
-- **Embeddings**: `data/embeddings.json` (never committed)
-- **Unknown Faces**: `data/unknown.json`
-
-## 🐛 Troubleshooting
-
-### Camera Not Working
-- Check browser permissions
-- Ensure HTTPS (required for camera)
-- Verify device has camera hardware
-- Try fallback to manual entry
-
-### Local Storage Issues
-- Clear app data and reinstall
-- Check browser storage quota
-- Verify Capacitor plugins installed
-
-### Network Errors
-- Check API URL configuration
-- Verify backend is running
-- Test network connectivity
-- Check CORS settings
-
-## 📄 License
-
-This project is designed for PG/hostel management. Face recognition data is biometric information under data protection laws - ensure proper consent and compliance.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch
-3. Test on both web and mobile
-4. Submit pull request
-
-## 📞 Support
-
-For issues or questions, please open a GitHub issue or contact the development team.
+> [!IMPORTANT]
+> **Privacy:** Face data is biometric data. Enrol residents only with informed consent, keep `data/` out of version control, and delete records when a guest leaves. The service token protects a local network only and is not user authentication.
